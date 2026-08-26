@@ -86,6 +86,14 @@ class BucketItem extends Model
         return $this->hasMany(Milestone::class)->orderBy('sort');
     }
 
+    /**
+     * @return HasMany<Milestone, $this>
+     */
+    public function doneMilestones(): HasMany
+    {
+        return $this->hasMany(Milestone::class)->where('is_done', true);
+    }
+
     #[Scope]
     protected function publiclyVisible(Builder $query): Builder
     {

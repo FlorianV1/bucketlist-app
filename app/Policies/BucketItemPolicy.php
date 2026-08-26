@@ -2,65 +2,34 @@
 
 namespace App\Policies;
 
+use App\Enums\Visibility;
 use App\Models\BucketItem;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class BucketItemPolicy
 {
     /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view the item.
      */
     public function view(User $user, BucketItem $bucketItem): bool
     {
-        return false;
+        return $user->id === $bucketItem->user_id
+            || $bucketItem->visibility === Visibility::Public;
     }
 
     /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can update the model.
+     * Determine whether the user can update the item.
      */
     public function update(User $user, BucketItem $bucketItem): bool
     {
-        return false;
+        return $user->id === $bucketItem->user_id;
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * Determine whether the user can delete the item.
      */
     public function delete(User $user, BucketItem $bucketItem): bool
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, BucketItem $bucketItem): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, BucketItem $bucketItem): bool
-    {
-        return false;
+        return $user->id === $bucketItem->user_id;
     }
 }

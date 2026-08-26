@@ -28,6 +28,8 @@ class BucketItemFactory extends Factory
             'category' => fake()->randomElement(Category::cases()),
             'status' => ItemStatus::Dreaming,
             'visibility' => Visibility::Private,
+            'budget_saved' => 0,
+            'sort' => 0,
         ];
     }
 

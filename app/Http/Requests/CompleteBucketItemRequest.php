@@ -12,7 +12,7 @@ class CompleteBucketItemRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user()?->can('update', $this->route('item')) ?? false;
     }
 
     /**
@@ -23,7 +23,10 @@ class CompleteBucketItemRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'completed_on' => ['required', 'date', 'before_or_equal:today'],
+            'story' => ['nullable', 'string', 'max:4000'],
+            'photos' => ['nullable', 'array', 'max:6'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
         ];
     }
 }

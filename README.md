@@ -1,58 +1,50 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Bucketlist ✨
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A warm, glassy bucket-list app: **dream it → do it → remember it**. Built with Laravel 13, Inertia + Vue 3, Tailwind CSS v4 and a Filament admin panel. Full concept in [`APP_IDEA.md`](APP_IDEA.md).
 
-## About Laravel
+## Running it
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Served by Laravel Herd at **http://bucketlist-app.test** — no server command needed.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```sh
+composer install
+npm install
+cp .env.example .env && php artisan key:generate   # first time only
+touch database/database.sqlite                     # first time only
+php artisan migrate:fresh --seed
+npm run build          # or: npm run dev (hot reload while developing)
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Demo accounts (seeded)
 
-## Contributing
+| Who | Email | Password | Notes |
+|---|---|---|---|
+| Florian (admin) | florian.geense@gmail.com | `password` | Full demo list, admin panel access |
+| Emma / Noah / Mila | emma@example.com etc. | `password` | Friends with public lists & completions |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- **App**: http://bucketlist-app.test (login with any account above)
+- **Admin panel**: http://bucketlist-app.test/admin (Florian only) — manage users, dreams, and curate the Discover feed
+- **Public share pages**: http://bucketlist-app.test/@florian · /@emma · /@noah · /@mila
 
-## Code of Conduct
+## What's inside
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Dreams** with categories, milestones, budgets/savings, target-date countdowns, cover photos, per-item public/private visibility, and a sealed "time capsule" note revealed on completion
+- **Completion flow** → celebration animation → memory (story + photos) → *Memories* timeline grouped by year
+- **Themes**: Golden Hour, Meadow, Lavender Dusk, Midnight Ember, Dynamic (palette shifts per screen) — picked at registration, switchable in Settings
+- **Social**: follow friends, completion feed, in-app profiles, public `/@username` webpage
+- **Sync API** (`/api/v1`, Sanctum tokens): batch upsert by client UUID with last-write-wins conflicts — the contract a future offline NativePHP build syncs against
+- **Tests**: `php artisan test` — 61 tests covering auth, CRUD, completion, social, sync, public pages, and admin access
 
-## Security Vulnerabilities
+## NativePHP (mobile)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+[NativePHP for Mobile](https://nativephp.com/mobile) v4 (free, MIT since v3) is **installed and configured** for Android (`NATIVEPHP_APP_ID=com.florian.bucketlist`). iOS builds additionally require a Mac with Xcode.
 
-## License
+```sh
+php artisan native:run android    # build + install on a connected device/emulator
+php artisan native:build android  # just build the APK
+php artisan native:debug          # environment diagnostic
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+To run it you need an Android target: either plug in a phone with USB debugging enabled, or use the bundled emulator. Native plugins (Camera, Share, etc.) are free; Push Notifications and Geolocation are paid marketplace plugins — hooks described in `APP_IDEA.md` §3.
+
+**Architecture note:** production mobile builds are thin clients — no user data is stored on the phone; everything lives on the central server and the app talks to `/api/v1` over HTTPS with a device token. See `APP_IDEA.md` §3b–3c for the full data-safety design.
